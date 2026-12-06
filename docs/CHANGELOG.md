@@ -191,7 +191,7 @@
   - `scripts/deploy_test.sh` で、偽の origin・偽の GitHub API・偽の docker compose を使って 8 通りの動き（初回、変更なし、seeds だけ、CI 実行中、CI 未開始、CI 失敗、作り直しの失敗と --force、fast-forward できない）を確かめる。CI でも shellcheck と一緒に走る。
   - 入れ方・確認・やめ方は `docs/deploy.md` の「自動反映（CD）」。
 * **次にやること**:
-  - dice さんが public-appserver で「入れる前の確認」の 3 つを確かめ、PR のマージ後に cron を入れる。
+  - dice さんが public-appserver で「入れる前の確認」の 4 つを確かめ、PR のマージ後に cron を入れる。
 
 ---
 

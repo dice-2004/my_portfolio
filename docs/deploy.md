@@ -38,7 +38,7 @@ main にマージすると、public-appserver が 5 分おきに確かめて自�
 
 ### 入れる前の確認（public-appserver で）
 
-次の 3 つを確かめてください。どれかが違ったら、入れる前に教えてください。
+次の 4 つを確かめてください。どれかが違ったら、入れる前に教えてください。
 
 ```bash
 cd /opt/docker/my_portfolio
