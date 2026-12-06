@@ -45,7 +45,10 @@ cd /opt/docker/my_portfolio
 git status                      # 「On branch main」「nothing to commit」なら OK（手で変えたファイルがあると反映が止まる）
 git remote get-url origin       # https://github.com/dice-2004/my_portfolio.git なら OK（パスワードなしで fetch できる）
 systemctl is-active cron        # active なら OK
+docker compose version          # 結果を教えてください（下の注意を参照）
 ```
+
+注意: `docker-compose.yml` のビルド設定には、以前 DNS の不具合を避けるために入れた `network: host` があります。新しい Docker Compose ではビルドが「additional privileges requested: pass "--allow=network.host"」で止まることがあります（GitHub Actions で実際に起きた）。`docker compose up -d --build` を手で打ってこのエラーが出たら、教えてください。
 
 ### 入れ方
 

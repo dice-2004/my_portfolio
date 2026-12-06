@@ -77,9 +77,11 @@ jobs:
       - run: shellcheck scripts/deploy.sh scripts/deploy_test.sh
       - run: bash scripts/deploy_test.sh
 
-  # 本番用のイメージ（docker-compose.yml）がビルドできることを確かめる
+  # 本番用のイメージ（docker/Dockerfile.*）がビルドできることを確かめる。
+  # docker compose build は、compose の network: host に新しい Compose が --allow=network.host を求めて止まるので、docker build で直接作る
   docker:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build
+      - run: docker build -f docker/Dockerfile.backend .
+      - run: docker build -f docker/Dockerfile.frontend .
