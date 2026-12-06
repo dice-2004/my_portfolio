@@ -179,14 +179,25 @@
   - backend の healthcheck は wget の代わりに `server healthcheck` を使う。
   - 手順は `docs/deploy.md`。
   - フロントエンドのテストを足した。Vitest で作品説明の分解（`portfolio.ts`）と CLI のコマンド（`commands.ts`）、Playwright でトップ・作品ページ・CLI パネルの操作と、axe による文字のコントラスト（4.5:1）の確認。PC とスマホの 2 画面で動かす。CI で毎回走る。本番イメージのビルドも CI で確かめる。
+  - （2026-12-06 追加）main を取り込み、`AGENTS.md` は main の新しい版をそのまま使った（このファイルは指示なしに編集しない決まりのため。テストのコマンドの追記は提案として残す）。
+
+---
+
+### [2026-12-06] main へのマージで本番に自動反映する（CD）
+* **ステータス**: PR #17 に追加（dice さんの確認待ち。サーバーへの設定はまだ）
+* **作業内容**:
+  - 方法の選択（cron / self-hosted runner / Watchtower）に答えが無かったので、おすすめの cron にした。常駐するプログラムも GitHub のトークンも増えず、サーバーに足すのは `/etc/cron.d/portfolio-deploy` の 1 ファイルだけ。
+  - `scripts/deploy.sh` を足した。5 分おきに main を確かめ、そのコミットの CI がすべて成功しているときだけ `git merge --ff-only` で取り込む。コードが変わったときだけ `docker compose up -d --build` で作り直し、`backend/seeds/` や文書だけなら取り込むだけ。作り直しに失敗しても古いコンテナは動き続け、同じコミットで作り直しを繰り返さない。記録は `.deploy/deploy.log`（git 管理外）。
+  - `scripts/deploy_test.sh` で、偽の origin・偽の GitHub API・偽の docker compose を使って 8 通りの動き（初回、変更なし、seeds だけ、CI 実行中、CI 未開始、CI 失敗、作り直しの失敗と --force、fast-forward できない）を確かめる。CI でも shellcheck と一緒に走る。
+  - 入れ方・確認・やめ方は `docs/deploy.md` の「自動反映（CD）」。
 * **次にやること**:
-  - main へのマージ後の自動反映の方法を dice さんが決める（cron の git pull / Actions の self-hosted runner / Watchtower）。
+  - dice さんが public-appserver で「入れる前の確認」の 3 つを確かめ、PR のマージ後に cron を入れる。
 
 ---
 
 ## 残りのタスク（2026-10-17 洗い出し）
 
-話題ごとに別のスレッドと PR で進める（軽量化と整理: 1〜3 / SEO と共有画像: 6・9・10 / 作品の見せ方: 5・7・8 / 本番運用の改善: 11〜13 / CLI 追加機能: 14。4 は dice さんが確認する）。終わったら上に作業ログを足し、ここから消す。
+話題ごとに別のスレッドと PR で進める（軽量化と整理: 1〜3 / SEO と共有画像: 6・9・10 / 作品の見せ方: 5・7・8 / CLI 追加機能: 14。4 は dice さんが確認する）。終わったら上に作業ログを足し、ここから消す。
 
 ### A. すぐやりたい（不具合・運用の穴）
 1. **ファビコン `dice.svg` が約 10MB**。初回表示でタブのアイコンのために 10MB を読み込む。小さい SVG / PNG に作り直す。
@@ -203,9 +214,6 @@
 ### C. 品質（SEO・速さ・保守）
 9. `sitemap.xml` と `robots.txt` を Next.js の `sitemap.ts` / `robots.ts` で出す。
 10. `middleware.ts` は Next.js 16 で `proxy.ts` に名前が変わった（今は全リクエストのログを出すだけ）。移すか消す。
-11. 本番の起動方法。frontend はコンテナ起動のたびに `npm install && npm run build`、backend は開発用の air で動いている。本番用のビルド済みイメージにすると起動が速く安定する。
-12. 更新の自動化。今は public-appserver で `git pull` が必要。main へのマージで自動反映する仕組み（cron の git pull など）を入れるか決める。
-13. フロントエンドのテストが無い（CLI のコマンド解析など）。アクセシビリティの自動チェック（コントラスト 4.5:1 など）も含めて検討。
 
 ### D. CLI パネルの追加機能（アイデア）
 14. 回答を少しずつ表示する（ストリーミング）、✻ の考え中表示、`@作品名` で作品を指定、`/open` の Tab 補完、Ctrl+L / Ctrl+C、履歴の保存、Shift+Enter で改行。

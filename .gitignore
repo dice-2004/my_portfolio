@@ -32,3 +32,6 @@ frontend/next-env.d.ts
 # テスト（Playwright）の結果
 frontend/test-results/
 frontend/playwright-report/
+
+# 自動反映（scripts/deploy.sh）の記録
+.deploy/

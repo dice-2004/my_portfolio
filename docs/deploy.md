@@ -25,6 +25,59 @@ docker compose up -d --build
 - 作り直しのあいだも古いコンテナは動き続け、入れ替えは数秒です。
 - `restart: unless-stopped` を付けたので、サーバーを再起動してもコンテナは自動で上がります。
 
+## 自動反映（CD）
+
+main にマージすると、public-appserver が 5 分おきに確かめて自動で反映します。仕組みは `scripts/deploy.sh` と cron の 1 行だけで、常駐するプログラムや GitHub のトークンは増えません。
+
+1. `git fetch` して、前回反映したコミットから main が進んでいるか確かめる
+2. そのコミットの CI（GitHub Actions）がすべて成功しているか、GitHub の公開 API に聞く。走っている途中なら次の回まで待ち、失敗していれば反映しない
+3. `git merge --ff-only` で取り込む
+4. コード（`frontend/`、`backend/` の Go、`docker/`、`docker-compose.yml` など）が変わったときだけ `docker compose up -d --build` で作り直す。`backend/seeds/`・`docs/`・`*.md` だけの変更なら取り込むだけ（backend が 30 秒以内に読み直す）
+
+マージしてから反映されるまでは、CI が終わるまで（数分）+ 最大 5 分です。作り直しに失敗しても、動いている古いコンテナはそのまま残ります。
+
+### 入れる前の確認（public-appserver で）
+
+次の 3 つを確かめてください。どれかが違ったら、入れる前に教えてください。
+
+```bash
+cd /opt/docker/my_portfolio
+git status                      # 「On branch main」「nothing to commit」なら OK（手で変えたファイルがあると反映が止まる）
+git remote get-url origin       # https://github.com/dice-2004/my_portfolio.git なら OK（パスワードなしで fetch できる）
+systemctl is-active cron        # active なら OK
+```
+
+### 入れ方
+
+PR #17（本番用イメージ）とこの仕組みが main に入ってから行います。
+
+```bash
+cd /opt/docker/my_portfolio
+git pull
+scripts/deploy.sh --force       # 1 回目は手で動かす。本番用イメージへの切り替えで、N100 では数分かかる
+tail -n 20 .deploy/deploy.log   # 「反映しました（作り直しあり）」が出れば OK
+
+cat > /etc/cron.d/portfolio-deploy <<'CRON'
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /opt/docker/my_portfolio/scripts/deploy.sh >/dev/null 2>&1
+CRON
+```
+
+### 様子を見る
+
+- `tail -f /opt/docker/my_portfolio/.deploy/deploy.log` に、反映したコミット・CI の失敗・作り直しの失敗が 1 行ずつ残ります（直近 1000 行）。
+- 作り直しに失敗したコミットは、次のコミットが来るまで作り直しを繰り返しません。直したいときは `scripts/deploy.sh --force`（CI の確認を飛ばして作り直す）。
+- 一時的に止めたいときは `/etc/cron.d/portfolio-deploy` の行頭に `#` を付けます。
+
+### 足したものと、やめ方
+
+| 足したもの | やめ方 |
+|------|------|
+| `/etc/cron.d/portfolio-deploy`（1 ファイル） | `rm /etc/cron.d/portfolio-deploy` |
+| `/opt/docker/my_portfolio/.deploy/`（ログと、最後に反映したコミット。git 管理外） | `rm -rf /opt/docker/my_portfolio/.deploy` |
+
+どちらも消せば、今までどおり手で `git pull` する運用に戻ります。
+
 ## データの置き場所
 
 - DB は `backend/data/portfolio.db`（以前と同じ場所）。AI チャット用の埋め込みもここに入っているので、消すと作り直しで Gemini の無料枠を使います。

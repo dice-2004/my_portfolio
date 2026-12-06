@@ -69,6 +69,14 @@ jobs:
           path: frontend/playwright-report/
           retention-days: 7
 
+  # 本番への自動反映のスクリプト（scripts/deploy.sh）
+  deploy-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/deploy.sh scripts/deploy_test.sh
+      - run: bash scripts/deploy_test.sh
+
   # 本番用のイメージ（docker-compose.yml）がビルドできることを確かめる
   docker:
     runs-on: ubuntu-latest
