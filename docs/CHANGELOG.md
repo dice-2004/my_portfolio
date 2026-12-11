@@ -169,6 +169,15 @@
 
 ---
 
+### [2026-12-11] サイトの URL を新しいドメインに変える
+* **ステータス**: PR 作成（レビュー待ち）
+* **作業内容**:
+  - 旧ドメイン `portfolio.dice-ke.tech` を新ドメイン `portfolio.diceke.dpdns.org` に書き換えた（`frontend/src/app/layout.tsx` の `metadataBase` と OGP の `url`、`frontend/src/app/page.tsx` の構造化データの `url`、`docker-compose.yml` の `NEXT_PUBLIC_API_URL`）。
+  - `NEXT_PUBLIC_API_URL` はフロントエンドのコードから参照されていない（API は `frontend/src/lib/portfolio.ts` で `http://backend:8080` を直接使う）。表記をそろえるためだけに変えた。
+  - 反映には public-appserver で `git pull` とフロントエンドの再ビルドが必要。
+
+---
+
 ## 残りのタスク（2026-10-17 洗い出し）
 
 話題ごとに別のスレッドと PR で進める（軽量化と整理: 1〜3 / SEO と共有画像: 6・9・10 / 作品の見せ方: 5・7・8 / 本番運用の改善: 11〜13 / CLI 追加機能: 14。4 は dice さんが確認する）。終わったら上に作業ログを足し、ここから消す。

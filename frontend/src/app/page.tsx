@@ -91,7 +91,7 @@ export default async function Page() {
     "@type": "Person",
     name: profile.name,
     alternateName: profile.handle,
-    url: "https://portfolio.dice-ke.tech",
+    url: "https://portfolio.diceke.dpdns.org",
     affiliation: "大阪工業大学",
     sameAs: [profile.links.github, profile.links.x],
   };

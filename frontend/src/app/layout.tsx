@@ -19,7 +19,7 @@ const SITE_DESCRIPTION =
   "大阪工業大学 情報系の学生エンジニア Daisuke（dice）のポートフォリオ。ハッカソンでの受賞作や制作物、イベント運営や研究の経歴を紹介しています。";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portfolio.dice-ke.tech"),
+  metadataBase: new URL("https://portfolio.diceke.dpdns.org"),
   title: {
     default: "Daisuke (dice) のポートフォリオ",
     template: "%s | dice",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ja_JP",
-    url: "https://portfolio.dice-ke.tech",
+    url: "https://portfolio.diceke.dpdns.org",
     title: "Daisuke (dice) のポートフォリオ",
     description: SITE_DESCRIPTION,
     siteName: "dice portfolio",
